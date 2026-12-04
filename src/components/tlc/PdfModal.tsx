@@ -1,16 +1,23 @@
 import { useTranslation } from "react-i18next";
 import { Download, X } from "lucide-react";
-import type { Lead } from "@/lib/leads";
-import { CATEGORIES } from "@/lib/leads";
+import {
+  CATEGORIES,
+  computeLeadScore,
+  LEAD_STATUSES,
+  type Lead,
+} from "@/lib/leads";
 import { downloadPdf } from "@/lib/export";
+import { useLeadStore } from "@/store/useLeadStore";
 
 export function PdfModal({ leads, onClose }: { leads: Lead[]; onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  const { scoreProfile, leadStatuses } = useLeadStore();
   const locale = i18n.language.startsWith("en") ? "en-US" : "pt-BR";
 
   const handle = () => {
     const labels: Record<string, string> = {
       tagline: t("tagline"),
+      score: t("score"),
       name: t("name"),
       address: t("address"),
       instagram: t("instagram"),
@@ -18,12 +25,14 @@ export function PdfModal({ leads, onClose }: { leads: Lead[]; onClose: () => voi
       phone: t("phone"),
       rating: t("rating"),
       category: t("category"),
+      status: t("status"),
       generatedAt: t("generatedAt"),
       leads: t("leads"),
       locale,
     };
     for (const c of CATEGORIES) labels[`cat_${c}`] = t(`cat.${c}`);
-    void downloadPdf(leads, labels);
+    for (const st of LEAD_STATUSES) labels[`status_${st}`] = t(`leadStatus.${st}`);
+    void downloadPdf(leads, labels, { scoreProfile, leadStatuses });
   };
 
   return (
@@ -48,31 +57,45 @@ export function PdfModal({ leads, onClose }: { leads: Lead[]; onClose: () => voi
               <table className="mt-4 w-full text-left text-xs">
                 <thead>
                   <tr className="text-[11px] uppercase tracking-[0.1em] text-gold">
+                    <th className="py-2 pr-3">{t("score")}</th>
                     <th className="py-2 pr-3">{t("name")}</th>
                     <th className="py-2 pr-3">{t("address")}</th>
+                    <th className="py-2 pr-3">{t("phone")}</th>
                     <th className="py-2 pr-3">{t("instagram")}</th>
                     <th className="py-2 pr-3">{t("site")}</th>
-                    <th className="py-2 pr-3">{t("phone")}</th>
                     <th className="py-2 pr-3">{t("rating")}</th>
-                    <th className="py-2">{t("category")}</th>
+                    <th className="py-2 pr-3">{t("category")}</th>
+                    <th className="py-2">{t("status")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {leads.map((l) => (
-                    <tr key={l.id} className="border-t border-border/70">
-                      <td className="py-2 pr-3 font-medium">{l.nome}</td>
-                      <td className="py-2 pr-3 text-muted-foreground">{l.endereco}</td>
-                      <td className="py-2 pr-3 text-muted-foreground">
-                        {l.instagram?.replace(/^https?:\/\/(www\.)?/, "") ?? "—"}
-                      </td>
-                      <td className="py-2 pr-3 text-muted-foreground">
-                        {l.site?.replace(/^https?:\/\/(www\.)?/, "") ?? "—"}
-                      </td>
-                      <td className="py-2 pr-3 text-muted-foreground">{l.telefone ?? "—"}</td>
-                      <td className="py-2 pr-3">{l.nota === null ? "—" : l.nota.toFixed(1)}</td>
-                      <td className="py-2">{t(`cat.${l.categoria}`)}</td>
-                    </tr>
-                  ))}
+                  {leads.map((l) => {
+                    const score = computeLeadScore(l, scoreProfile).score;
+                    const st = leadStatuses[l.id] ?? "novo";
+                    return (
+                      <tr key={l.id} className="border-t border-border/70">
+                        <td className="py-2 pr-3 font-semibold text-gold">{score}</td>
+                        <td className="py-2 pr-3 font-medium">{l.nome}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">{l.endereco}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">{l.telefone ?? "—"}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">
+                          {l.instagram?.replace(/^https?:\/\/(www\.)?/, "") ?? "—"}
+                        </td>
+                        <td className="py-2 pr-3 text-muted-foreground">
+                          {l.site?.replace(/^https?:\/\/(www\.)?/, "") ?? "—"}
+                        </td>
+                        <td className="py-2 pr-3">
+                          {l.nota === null
+                            ? "—"
+                            : l.avaliacoes !== null
+                              ? `${l.nota.toFixed(1)} (${l.avaliacoes})`
+                              : l.nota.toFixed(1)}
+                        </td>
+                        <td className="py-2 pr-3">{t(`cat.${l.categoria}`)}</td>
+                        <td className="py-2">{t(`leadStatus.${st}`)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
               <p className="mt-5 border-t border-border pt-3 text-[11px] text-muted-foreground">

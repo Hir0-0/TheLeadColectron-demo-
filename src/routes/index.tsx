@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
 import { loadLeads } from "@/lib/leads";
 import { filterLeads, useLeadStore } from "@/store/useLeadStore";
-import { downloadCsv } from "@/lib/export";
+import { downloadCsv, downloadJson } from "@/lib/export";
 import { Header } from "@/components/tlc/Header";
 import { SearchBar } from "@/components/tlc/SearchBar";
 import { SummaryCards } from "@/components/tlc/SummaryCards";
@@ -12,11 +12,13 @@ import { FiltersSidebar } from "@/components/tlc/FiltersSidebar";
 import { LeadsTable } from "@/components/tlc/LeadsTable";
 import { SavedListsPanel } from "@/components/tlc/SavedListsPanel";
 import { PdfModal } from "@/components/tlc/PdfModal";
+import { ApiSettingsModal } from "@/components/tlc/ApiSettingsModal";
 
 export default function Index() {
   const { t } = useTranslation();
   const store = useLeadStore();
   const [pdfOpen, setPdfOpen] = useState(false);
+  const [apiModalOpen, setApiModalOpen] = useState(false);
 
   useEffect(() => {
     store.loadLists();
@@ -46,14 +48,24 @@ export default function Index() {
           {t("demoBanner")}
         </div>
       )}
-      <Header onCsv={() => downloadCsv(exportRows)} onPdf={() => setPdfOpen(true)} />
+      <Header
+        onCsv={() =>
+          downloadCsv(exportRows, {
+            scoreProfile: store.scoreProfile,
+            leadStatuses: store.leadStatuses,
+          })
+        }
+        onJson={() => downloadJson(exportRows, store.sourceLabel || "TheLeadColectron")}
+        onPdf={() => setPdfOpen(true)}
+        onOpenApiSettings={() => setApiModalOpen(true)}
+      />
 
       <main className="mx-auto max-w-[1600px] space-y-4 px-5 py-6">
         <SearchBar />
         <SummaryCards leads={filtered} />
         <Charts leads={filtered} />
 
-        <div className="grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)_260px]">
+        <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)_260px]">
           <FiltersSidebar hasRatings={hasRatings} />
           <LeadsTable leads={filtered} />
           <SavedListsPanel />
@@ -61,6 +73,7 @@ export default function Index() {
       </main>
 
       {pdfOpen && <PdfModal leads={pdfRows} onClose={() => setPdfOpen(false)} />}
+      {apiModalOpen && <ApiSettingsModal onClose={() => setApiModalOpen(false)} />}
     </div>
   );
 }

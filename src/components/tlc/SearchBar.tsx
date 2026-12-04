@@ -1,13 +1,29 @@
-import type { FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Instagram, Loader2, MapPin, Search } from "lucide-react";
+import { Instagram, Layers, Loader2, MapPin, Search } from "lucide-react";
 import { CATEGORIES, REGIONS } from "@/lib/leads";
-import { BRAZIL_STATES } from "@/lib/osmSearch";
+import { fetchCitiesByUf } from "@/lib/ibge";
+import { BRAZIL_STATES, type RadiusLevel } from "@/lib/osmSearch";
 import { useLeadStore } from "@/store/useLeadStore";
 
 export function SearchBar() {
   const { t } = useTranslation();
   const s = useLeadStore();
+  const [cities, setCities] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (s.region === "all") {
+      setCities([]);
+      return;
+    }
+    void fetchCitiesByUf(s.region).then((list) => {
+      if (!cancelled) setCities(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [s.region]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -18,7 +34,7 @@ export function SearchBar() {
     <section className="panel p-4">
       <form
         onSubmit={handleSubmit}
-        className="grid gap-3 md:grid-cols-[1.3fr_0.9fr_0.9fr_1fr_auto]"
+        className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1.2fr_0.85fr_0.9fr_1fr_0.85fr_auto]"
       >
         <input
           className="field w-full"
@@ -57,13 +73,31 @@ export function SearchBar() {
             </option>
           ))}
         </select>
-        <input
+        <div>
+          <input
+            className="field w-full"
+            list="ibge-cities-list"
+            placeholder={t("cityPh")}
+            value={s.city}
+            onChange={(e) => s.set("city", e.target.value)}
+            aria-label={t("city")}
+          />
+          <datalist id="ibge-cities-list">
+            {cities.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </div>
+        <select
           className="field w-full"
-          placeholder={t("cityPh")}
-          value={s.city}
-          onChange={(e) => s.set("city", e.target.value)}
-          aria-label={t("city")}
-        />
+          value={s.radiusLevel}
+          onChange={(e) => s.set("radiusLevel", e.target.value as RadiusLevel)}
+          aria-label={t("radius")}
+        >
+          <option value="compact">{t("radiusCompact")}</option>
+          <option value="city">{t("radiusCity")}</option>
+          <option value="metro">{t("radiusMetro")}</option>
+        </select>
         <button
           type="submit"
           disabled={s.searching}
@@ -83,8 +117,19 @@ export function SearchBar() {
         </button>
       </form>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
+        <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[var(--gold)]"
+            checked={s.appendMode}
+            onChange={(e) => s.set("appendMode", e.target.checked)}
+          />
+          <Layers className="h-3.5 w-3.5 text-gold" />
+          {t("appendMode")}
+        </label>
+
+        <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm text-muted-foreground">
           <input
             type="checkbox"
             className="h-4 w-4 accent-[var(--gold)]"
@@ -93,6 +138,7 @@ export function SearchBar() {
           />
           {t("onlyInstagramHint")}
         </label>
+
         <button
           type="button"
           disabled={!s.igEnabled || s.searching}

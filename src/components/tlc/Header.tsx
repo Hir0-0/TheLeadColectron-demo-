@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, FileText, Gem, Upload } from "lucide-react";
+import { Download, FileJson, FileText, Gem, KeyRound, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { normalizeLeads } from "@/lib/leads";
 import { useLeadStore } from "@/store/useLeadStore";
@@ -8,15 +8,21 @@ import { useLeadStore } from "@/store/useLeadStore";
 export function Header({
   onCsv,
   onPdf,
+  onJson,
+  onOpenApiSettings,
 }: {
   onCsv: () => void;
   onPdf: () => void;
+  onJson: () => void;
+  onOpenApiSettings: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith("en") ? "en" : "pt";
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const store = useLeadStore();
+  const googleActive =
+    store.apiSettings.useGooglePlaces && store.apiSettings.googlePlacesApiKey.length > 0;
 
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -42,9 +48,7 @@ export function Header({
       }
     };
     reader.readAsText(file);
-    
-    // Reseta o input para permitir selecionar o mesmo arquivo novamente
-    e.target.value = '';
+    e.target.value = "";
   };
 
   return (
@@ -60,31 +64,51 @@ export function Header({
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          {/* Botão de Importar JSON com o input escondido */}
-          <button 
-            onClick={() => fileInputRef.current?.click()} 
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            onClick={onOpenApiSettings}
+            className="btn-ghost-gold relative px-3 py-2 text-xs sm:text-sm"
+          >
+            <KeyRound className="mr-1.5 inline h-3.5 w-3.5" />
+            {t("apiSettings")}
+            {googleActive && (
+              <span
+                title="Google Places API ativa"
+                className="ml-1.5 inline-block h-2 w-2 rounded-full bg-emerald-400"
+              />
+            )}
+          </button>
+
+          <button
+            onClick={() => fileInputRef.current?.click()}
             className="btn-ghost-gold px-3 py-2 text-xs sm:text-sm"
           >
             <Upload className="mr-1.5 inline h-3.5 w-3.5" />
-            Importar JSON
+            {t("importJson")}
           </button>
           <input
             type="file"
             accept=".json"
             ref={fileInputRef}
             onChange={handleImportJSON}
-            style={{ display: 'none' }}
+            style={{ display: "none" }}
           />
+
+          <button onClick={onJson} className="btn-ghost-gold px-3 py-2 text-xs sm:text-sm">
+            <FileJson className="mr-1.5 inline h-3.5 w-3.5" />
+            {t("exportJson")}
+          </button>
 
           <button onClick={onCsv} className="btn-ghost-gold px-3 py-2 text-xs sm:text-sm">
             <Download className="mr-1.5 inline h-3.5 w-3.5" />
             {t("exportCsv")}
           </button>
+
           <button onClick={onPdf} className="btn-gold px-3 py-2 text-xs sm:text-sm">
             <FileText className="mr-1.5 inline h-3.5 w-3.5" />
             {t("exportPdf")}
           </button>
+
           <div className="flex overflow-hidden rounded-md border border-border">
             {(["pt", "en"] as const).map((l) => (
               <button
