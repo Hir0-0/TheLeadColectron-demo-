@@ -34,10 +34,7 @@ export default function Index() {
     return sel.length ? sel : filtered;
   }, [filtered, store.selected]);
   
-  const pdfRows = useMemo(
-    () => filtered.filter((l) => store.selected.includes(l.id)),
-    [filtered, store.selected],
-  );
+  const pdfRows = exportRows;
 
   return (
     <div className="min-h-screen">
