@@ -32,7 +32,7 @@ export function SavedListsPanel() {
   return (
     <aside className="panel h-fit p-4 lg:sticky lg:top-24">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-gold">
+        <h2 className="prompt mono text-xs font-bold uppercase tracking-[0.14em] text-foreground">
           {t("savedLists")}
         </h2>
         <button onClick={() => setOpen(true)} className="btn-ghost-gold px-2.5 py-1.5 text-[11px]">
@@ -42,20 +42,20 @@ export function SavedListsPanel() {
       </div>
 
       {savedLists.length === 0 && (
-        <p className="text-xs text-muted-foreground">{t("noLists")}</p>
+        <p className="mono text-xs text-muted-foreground">{t("noLists")}</p>
       )}
 
       <div className="space-y-4">
         {Object.entries(grouped).map(([n, lists]) => (
           <div key={n}>
-            <p className="mb-1.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <p className="mono mb-1.5 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               {t(`cat.${n}`)}
             </p>
             <div className="space-y-1.5">
               {lists.map((l) => (
                 <div
                   key={l.id}
-                  className="group flex items-start justify-between gap-2 rounded-lg border border-border bg-surface-2 px-2.5 py-2"
+                  className="group flex items-start justify-between gap-2 border border-border bg-surface-2 px-2.5 py-2 transition-colors hover:border-gold"
                 >
                   <button
                     className="text-left"

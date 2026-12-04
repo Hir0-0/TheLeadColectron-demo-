@@ -2,19 +2,24 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *, .dark *));
 
 /*
- * TheLeadColectron design system — dark luxury (black/graphite + gold).
- * All colors are oklch tokens. Never hardcode colors in components.
+ * TheLeadColectron — Identidade Visual Construtivista Digital / Terminal
+ * Baseada no portfólio Hir0_0 (https://hir0-0.github.io/portfolio/)
+ *
+ * Paleta crua:
+ * #54D930 verde terminal | #F2E8D5 creme | #04B2D9 azul
+ * #05AFF2 azul claro     | #F2A03D laranja | #F25430 vermelho
+ * #0a0d0a preto terminal | #11150f escuro suave
  */
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -43,42 +48,100 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Science Gothic", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Science Gothic", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-:root {
-  --radius: 0.75rem;
-  --background: oklch(0.15 0.004 60);
-  --foreground: oklch(0.95 0.005 80);
-  --surface: oklch(0.19 0.005 70);
-  --surface-2: oklch(0.23 0.006 70);
-  --card: oklch(0.19 0.005 70);
-  --card-foreground: oklch(0.95 0.005 80);
-  --popover: oklch(0.2 0.005 70);
-  --popover-foreground: oklch(0.95 0.005 80);
-  --primary: oklch(0.79 0.12 85);
-  --primary-foreground: oklch(0.17 0.01 70);
-  --secondary: oklch(0.26 0.006 70);
-  --secondary-foreground: oklch(0.93 0.005 80);
-  --muted: oklch(0.25 0.005 70);
-  --muted-foreground: oklch(0.7 0.012 80);
-  --accent: oklch(0.3 0.02 80);
-  --accent-foreground: oklch(0.95 0.005 80);
-  --destructive: oklch(0.58 0.2 25);
-  --destructive-foreground: oklch(0.97 0.005 80);
-  --border: oklch(0.3 0.008 75);
-  --input: oklch(0.27 0.008 75);
-  --ring: oklch(0.79 0.12 85);
-  --gold: oklch(0.79 0.12 85);
-  --gold-soft: oklch(0.62 0.08 85);
-  --chart-1: oklch(0.79 0.12 85);
-  --chart-2: oklch(0.66 0.09 85);
-  --chart-3: oklch(0.54 0.07 80);
-  --chart-4: oklch(0.44 0.05 78);
-  --chart-5: oklch(0.86 0.06 90);
-  --gradient-gold: linear-gradient(135deg, oklch(0.86 0.1 92), oklch(0.7 0.12 78));
-  --shadow-elegant: 0 18px 50px -24px oklch(0 0 0 / 0.85);
+:root,
+[data-theme="light"] {
+  /* Paleta crua do portfólio */
+  --c-green: #54D930;
+  --c-cream: #F2E8D5;
+  --c-blue: #04B2D9;
+  --c-blue-2: #05AFF2;
+  --c-orange: #F2A03D;
+  --c-red: #F25430;
+  --c-dark: #0a0d0a;
+  --c-dark-2: #11150f;
+
+  /* Tema claro (padrão construtivista) */
+  --radius: 0px;
+  --background: var(--c-cream);
+  --foreground: #1a1d18;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-2: #ece1c6;
+  --card: rgba(255, 255, 255, 0.72);
+  --card-foreground: #1a1d18;
+  --popover: #ffffff;
+  --popover-foreground: #1a1d18;
+  --primary: var(--c-blue);
+  --primary-foreground: #F2E8D5;
+  --secondary: #ece1c6;
+  --secondary-foreground: #1a1d18;
+  --muted: #e5d8ba;
+  --muted-foreground: #4a4d46;
+  --accent: var(--c-blue-2);
+  --accent-foreground: #1a1d18;
+  --destructive: var(--c-red);
+  --destructive-foreground: #ffffff;
+  --warn: var(--c-orange);
+  --border: rgba(26, 29, 24, 0.22);
+  --input: rgba(255, 255, 255, 0.88);
+  --ring: var(--c-blue);
+
+  /* Accent principal (compatível com utilitários existentes) */
+  --gold: var(--c-blue);
+  --gold-soft: var(--c-blue-2);
+  --terminal-fg: var(--c-blue);
+
+  /* Charts construtivistas */
+  --chart-1: #04B2D9;
+  --chart-2: #54D930;
+  --chart-3: #F2A03D;
+  --chart-4: #F25430;
+  --chart-5: #05AFF2;
+
+  --shadow-elegant: 0 8px 32px rgba(26, 29, 24, 0.08);
+  --shadow-hard: 4px 4px 0 #1a1d18;
+}
+
+[data-theme="dark"] {
+  --background: #0a0d0a;
+  --foreground: #e6f5df;
+  --surface: rgba(14, 18, 13, 0.86);
+  --surface-2: #11150f;
+  --card: rgba(14, 18, 13, 0.86);
+  --card-foreground: #e6f5df;
+  --popover: #0e130c;
+  --popover-foreground: #e6f5df;
+  --primary: #54D930;
+  --primary-foreground: #0a0d0a;
+  --secondary: #11150f;
+  --secondary-foreground: #e6f5df;
+  --muted: #161d14;
+  --muted-foreground: #8fce7f;
+  --accent: #05AFF2;
+  --accent-foreground: #0a0d0a;
+  --destructive: #F25430;
+  --destructive-foreground: #0a0d0a;
+  --warn: #F2A03D;
+  --border: rgba(84, 217, 48, 0.28);
+  --input: #0e130c;
+  --ring: #05AFF2;
+
+  --gold: #54D930;
+  --gold-soft: #05AFF2;
+  --terminal-fg: #54D930;
+
+  --chart-1: #54D930;
+  --chart-2: #05AFF2;
+  --chart-3: #F2A03D;
+  --chart-4: #F25430;
+  --chart-5: #F2E8D5;
+
+  --shadow-elegant: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-hard: 4px 4px 0 #54D930;
 }
 
 @layer base {
@@ -86,63 +149,152 @@
     border-color: var(--color-border);
   }
 
+  html,
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    background-image: radial-gradient(
-      900px 420px at 80% -10%,
-      color-mix(in oklab, var(--gold) 9%, transparent),
-      transparent
-    );
-    background-attachment: fixed;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4 {
+  /* Estética CRT/scanlines sutil no modo escuro (igual ao portfolio/terminal.css) */
+  [data-theme="dark"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      rgba(0, 0, 0, 0.16) 3px,
+      rgba(0, 0, 0, 0.16) 4px
+    );
+    mix-blend-mode: multiply;
+    opacity: 0.45;
+  }
+
+  [data-theme="dark"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 61;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.48) 100%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: var(--background);
+  }
+}
+
+@utility mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+@utility prompt {
+  &::before {
+    content: "> ";
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-weight: 700;
   }
 }
 
 @utility panel {
   background-color: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: 0px;
   box-shadow: var(--shadow-elegant);
 }
 
+@utility card-constructivist {
+  background-color: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 0px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  &:hover {
+    border-color: var(--gold);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--gold);
+  }
+}
+
 @utility gold-text {
-  background-image: var(--gradient-gold);
-  background-clip: text;
-  color: transparent;
+  color: var(--terminal-fg);
+  font-weight: 700;
 }
 
 @utility btn-gold {
-  background-image: var(--gradient-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--gold);
+  border: 2px solid var(--gold);
   color: var(--primary-foreground);
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  transition: filter 0.2s ease, transform 0.2s ease;
-  &:hover {
-    filter: brightness(1.08);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 0px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  &:hover:not(:disabled) {
+    background-color: var(--gold-soft);
+    border-color: var(--gold-soft);
+    color: var(--primary-foreground);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-hard);
   }
-  &:active {
-    transform: translateY(1px);
+  &:active:not(:disabled) {
+    transform: translate(0, 0);
+    box-shadow: none;
   }
   &:disabled {
     opacity: 0.45;
-    filter: grayscale(0.6);
+    cursor: not-allowed;
   }
 }
 
 @utility btn-ghost-gold {
-  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--gold);
   color: var(--gold);
   background-color: transparent;
-  border-radius: var(--radius-md);
-  transition: background-color 0.2s ease;
-  &:hover {
-    background-color: color-mix(in oklab, var(--gold) 12%, transparent);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 0px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  &:hover:not(:disabled) {
+    background-color: var(--gold);
+    color: var(--primary-foreground);
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 var(--foreground);
+  }
+  &:active:not(:disabled) {
+    transform: translate(0, 0);
+    box-shadow: none;
   }
   &:disabled {
     opacity: 0.4;
@@ -150,16 +302,34 @@
   }
 }
 
+@utility theme-toggle-btn {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  &:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--gold);
+  }
+}
+
 @utility field {
   background-color: var(--input);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0px;
   color: var(--foreground);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
   &:focus {
-    border-color: color-mix(in oklab, var(--gold) 60%, transparent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 18%, transparent);
+    border-color: var(--gold);
+    box-shadow: 3px 3px 0 var(--gold);
   }
 }

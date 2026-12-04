@@ -24,7 +24,9 @@ export function SummaryCards({ leads }: { leads: Lead[] }) {
     { label: t("hotLeads"), value: String(hotCount) },
     {
       label: scoreProfile === "opportunity" ? t("withoutSite") : t("withSite"),
-      value: pct(leads.filter((l) => (scoreProfile === "opportunity" ? !l.site : Boolean(l.site))).length),
+      value: pct(
+        leads.filter((l) => (scoreProfile === "opportunity" ? !l.site : Boolean(l.site))).length,
+      ),
     },
     {
       label: avgRating ? t("avgRating") : t("avgScore"),
@@ -35,9 +37,13 @@ export function SummaryCards({ leads }: { leads: Lead[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((c) => (
-        <div key={c.label} className="panel p-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{c.label}</p>
-          <p className="gold-text mt-2 font-display text-3xl font-semibold">{c.value}</p>
+        <div key={c.label} className="card-constructivist p-4">
+          <p className="prompt mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            {c.label}
+          </p>
+          <p className="gold-text mt-2 font-display text-3xl font-bold tracking-tight">
+            {c.value}
+          </p>
         </div>
       ))}
     </div>
