@@ -33,8 +33,8 @@ const COLS = [
 ] as const;
 
 const TIER_STYLES: Record<ScoreTier, string> = {
-  hot: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-  warm: "border-gold/40 bg-gold/15 text-gold",
+  hot: "border-[#54D930] bg-[#54D930]/20 text-[#1a1d18] dark:text-[#54D930]",
+  warm: "border-[#F2A03D] bg-[#F2A03D]/20 text-[#1a1d18] dark:text-[#F2A03D]",
   cold: "border-border bg-surface-2 text-muted-foreground",
 };
 
@@ -80,7 +80,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
   return (
     <div className="panel overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-        <h3 className="text-sm font-semibold">
+        <h3 className="prompt mono text-xs font-bold uppercase tracking-[0.12em]">
           {leads.length} {t("leads")}
         </h3>
         <div className="flex items-center gap-3">
@@ -88,13 +88,13 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
             <button
               type="button"
               onClick={() => removeLeads(selected)}
-              className="flex items-center gap-1 rounded-md border border-destructive/40 px-2.5 py-1 text-xs text-destructive transition-colors hover:bg-destructive/15"
+              className="mono flex items-center gap-1 border border-destructive px-2.5 py-1 text-[11px] font-bold uppercase text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
             >
               <Trash2 className="h-3 w-3" />
               {t("removeSelected")} ({selected.length})
             </button>
           )}
-          <span className="text-xs text-muted-foreground">
+          <span className="mono text-xs text-muted-foreground">
             {selected.length} {t("selected")}
           </span>
         </div>
@@ -103,7 +103,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1160px] text-sm">
           <thead>
-            <tr className="border-b border-border bg-surface-2/60">
+            <tr className="border-b border-border bg-surface-2/80">
               <th className="w-10 px-3 py-2.5">
                 <input
                   type="checkbox"
@@ -117,7 +117,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                 <th
                   key={c.key}
                   onClick={() => toggleSort(c.key)}
-                  className="cursor-pointer whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-gold"
+                  className="mono cursor-pointer whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-gold"
                 >
                   {t(c.label)}
                   {sortKey === c.key &&
@@ -128,10 +128,10 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                     ))}
                 </th>
               ))}
-              <th className="whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              <th className="mono whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                 {t("status")}
               </th>
-              <th className="whitespace-nowrap px-3 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              <th className="mono whitespace-nowrap px-3 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                 {t("actions")}
               </th>
             </tr>
@@ -151,7 +151,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                 return (
                   <tr
                     key={l.id}
-                    className={`border-b border-border/60 transition-colors hover:bg-surface-2/50 ${
+                    className={`border-b border-border/60 transition-colors hover:bg-surface-2/60 ${
                       status === "descartado" ? "opacity-50" : ""
                     }`}
                   >
@@ -167,19 +167,19 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                     <td className="whitespace-nowrap px-3 py-2.5">
                       <span
                         title={`${tierLabel} (${score}/100): ${reasons.join(" · ")}`}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TIER_STYLES[tier]}`}
+                        className={`mono inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] font-bold ${TIER_STYLES[tier]}`}
                       >
                         {score}
-                        <span className="font-normal opacity-80">{tierLabel}</span>
+                        <span className="font-normal uppercase opacity-80">{tierLabel}</span>
                       </span>
                     </td>
 
-                    <td className="px-3 py-2.5 font-medium">
+                    <td className="px-3 py-2.5 font-semibold">
                       <div>{l.nome}</div>
                       {l.email && (
                         <a
                           href={`mailto:${l.email}`}
-                          className="block text-[11px] font-normal text-muted-foreground hover:text-gold"
+                          className="mono block text-[11px] font-normal text-muted-foreground hover:text-gold"
                         >
                           {l.email}
                         </a>
@@ -195,7 +195,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                             target="_blank"
                             rel="noreferrer"
                             title="Abrir no Google Maps"
-                            className="mt-0.5 shrink-0 text-gold/80 hover:text-gold"
+                            className="mt-0.5 shrink-0 text-gold hover:text-gold-soft"
                           >
                             <MapPin className="h-3.5 w-3.5" />
                           </a>
@@ -209,7 +209,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                           href={l.instagram}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-gold hover:underline"
+                          className="mono text-xs font-semibold text-gold hover:underline"
                         >
                           {t("open")} <ExternalLink className="inline h-3 w-3" />
                         </a>
@@ -219,7 +219,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                           target="_blank"
                           rel="noreferrer"
                           title="Pesquisar Instagram deste negócio"
-                          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-gold"
+                          className="mono inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-gold"
                         >
                           <Search className="h-3 w-3" />
                           {t("findIg")}
@@ -233,7 +233,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                           href={l.site}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-gold hover:underline"
+                          className="mono text-xs font-semibold text-gold hover:underline"
                         >
                           {t("open")} <ExternalLink className="inline h-3 w-3" />
                         </a>
@@ -242,7 +242,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                       )}
                     </td>
 
-                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
+                    <td className="mono whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1.5">
                         <span>{l.telefone ?? "—"}</span>
                         {l.whatsapp && (
@@ -251,7 +251,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                             target="_blank"
                             rel="noreferrer"
                             title="Abrir conversa no WhatsApp"
-                            className="inline-flex items-center rounded border border-emerald-500/40 bg-emerald-500/10 p-1 text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                            className="inline-flex items-center border border-[#54D930] bg-[#54D930]/20 p-1 text-[#1a1d18] transition-colors hover:bg-[#54D930] hover:text-[#0a0d0a] dark:text-[#54D930]"
                           >
                             <MessageCircle className="h-3 w-3" />
                           </a>
@@ -259,7 +259,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                       </div>
                     </td>
 
-                    <td className="whitespace-nowrap px-3 py-2.5 text-xs">
+                    <td className="mono whitespace-nowrap px-3 py-2.5 text-xs">
                       {l.nota === null ? (
                         <span className="text-muted-foreground">—</span>
                       ) : (
@@ -275,7 +275,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                     </td>
 
                     <td className="whitespace-nowrap px-3 py-2.5">
-                      <span className="rounded-full border border-gold/30 px-2 py-0.5 text-[11px] text-gold">
+                      <span className="mono border border-gold/60 bg-gold/10 px-2 py-0.5 text-[11px] font-semibold uppercase text-foreground">
                         {t(`cat.${l.categoria}`)}
                       </span>
                     </td>
@@ -285,7 +285,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                         value={status}
                         onChange={(e) => setLeadStatus(l.id, e.target.value as LeadStatus)}
                         aria-label={`${t("status")} ${l.nome}`}
-                        className="rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-foreground outline-none focus:border-gold/60"
+                        className="mono border border-border bg-surface-2 px-2 py-1 text-xs text-foreground outline-none focus:border-gold"
                       >
                         {LEAD_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -301,7 +301,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                           type="button"
                           onClick={() => void copyLead(l)}
                           title="Copiar contato"
-                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-gold"
+                          className="border border-transparent p-1 text-muted-foreground transition-colors hover:border-gold hover:text-gold"
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </button>
@@ -309,7 +309,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                           type="button"
                           onClick={() => removeLeads([l.id])}
                           title="Remover lead"
-                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-destructive"
+                          className="border border-transparent p-1 text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -323,13 +323,15 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
       </div>
 
       {isBusy ? (
-        <div className="flex items-center justify-center gap-2 px-4 py-12 text-sm text-muted-foreground">
+        <div className="mono flex items-center justify-center gap-2 px-4 py-12 text-xs text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin text-gold" />
           <span>{t("loadingLeads")}</span>
         </div>
       ) : (
         leads.length === 0 && (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t("noResults")}</p>
+          <p className="mono px-4 py-10 text-center text-xs text-muted-foreground">
+            {t("noResults")}
+          </p>
         )
       )}
     </div>

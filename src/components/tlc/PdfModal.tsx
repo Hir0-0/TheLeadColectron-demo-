@@ -8,6 +8,7 @@ import {
 } from "@/lib/leads";
 import { downloadPdf } from "@/lib/export";
 import { useLeadStore } from "@/store/useLeadStore";
+import { BrandLogo } from "./BrandLogo";
 
 export function PdfModal({ leads, onClose }: { leads: Lead[]; onClose: () => void }) {
   const { t, i18n } = useTranslation();
@@ -39,7 +40,9 @@ export function PdfModal({ leads, onClose }: { leads: Lead[]; onClose: () => voi
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 p-4 backdrop-blur-sm">
       <div className="panel flex max-h-[88vh] w-full max-w-5xl flex-col">
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
-          <h3 className="text-base font-semibold">{t("pdfPreview")}</h3>
+          <h3 className="prompt mono text-xs font-bold uppercase tracking-[0.12em]">
+            {t("pdfPreview")}
+          </h3>
           <button onClick={onClose} aria-label={t("cancel")} className="text-muted-foreground hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
@@ -47,12 +50,17 @@ export function PdfModal({ leads, onClose }: { leads: Lead[]; onClose: () => voi
 
         <div className="flex-1 overflow-auto p-5">
           {leads.length === 0 ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">{t("pdfEmpty")}</p>
+            <p className="mono py-12 text-center text-xs text-muted-foreground">{t("pdfEmpty")}</p>
           ) : (
-            <div className="rounded-lg bg-secondary p-6">
-              <div className="border-b border-gold/40 pb-3">
-                <p className="font-display text-xl font-semibold text-foreground">TheLeadColectron</p>
-                <p className="text-xs text-gold-soft">{t("tagline")}</p>
+            <div className="border border-border bg-secondary p-6">
+              <div className="flex items-center gap-3 border-b-2 border-gold pb-3">
+                <BrandLogo size={34} />
+                <div>
+                  <p className="mono text-base font-bold text-foreground">
+                    <span className="text-gold">// THELEAD</span>COLECTRON<span className="text-gold">_</span>
+                  </p>
+                  <p className="prompt mono text-[11px] text-muted-foreground">{t("tagline")}</p>
+                </div>
               </div>
               <table className="mt-4 w-full text-left text-xs">
                 <thead>

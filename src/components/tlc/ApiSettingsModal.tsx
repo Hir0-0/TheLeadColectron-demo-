@@ -64,7 +64,7 @@ export function ApiSettingsModal({ onClose }: { onClose: () => void }) {
 
         <div className="space-y-4 overflow-y-auto p-5 text-sm">
           {/* Free OpenStreetMap */}
-          <div className="rounded-lg border border-border bg-surface-2 p-4">
+          <div className="border border-border bg-surface-2 p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-semibold text-foreground">
@@ -84,12 +84,12 @@ export function ApiSettingsModal({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* Optional BYOK Google Places API New */}
-          <div className="rounded-lg border border-gold/30 bg-surface-2 p-4">
+          <div className="border border-gold bg-surface-2 p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-semibold text-foreground">
                   Google Places API (New){" "}
-                  <span className="ml-1 rounded-full border border-gold/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-gold">
+                  <span className="mono ml-1 border border-gold px-2 py-0.5 text-[10px] uppercase tracking-wider text-gold">
                     Opcional · Alta Cobertura
                   </span>
                 </p>

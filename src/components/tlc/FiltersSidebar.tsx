@@ -21,22 +21,22 @@ export function FiltersSidebar({ hasRatings }: { hasRatings: boolean }) {
 
   return (
     <aside className="panel h-fit p-4 lg:sticky lg:top-24">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-gold">
+      <h2 className="prompt mono mb-4 text-xs font-bold uppercase tracking-[0.14em] text-foreground">
         {t("filters")}
       </h2>
 
       {/* Dual Lead Score Profile Switcher */}
       <div className="mb-4">
-        <label className="mb-1.5 block text-xs text-muted-foreground">
+        <label className="mono mb-1.5 block text-[11px] uppercase tracking-wider text-muted-foreground">
           {t("scoreProfileLabel")}
         </label>
-        <div className="grid grid-cols-2 overflow-hidden rounded-md border border-border">
+        <div className="grid grid-cols-2 overflow-hidden border border-border">
           {(["opportunity", "completeness"] as const).map((profile) => (
             <button
               key={profile}
               type="button"
               onClick={() => s.set("scoreProfile", profile)}
-              className={`px-2 py-1.5 text-xs font-medium transition-colors ${
+              className={`mono px-2 py-1.5 text-[11px] font-bold uppercase transition-colors ${
                 s.scoreProfile === profile
                   ? "bg-gold text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"

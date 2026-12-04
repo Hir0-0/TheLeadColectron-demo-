@@ -1,17 +1,19 @@
-import { Routes, Route } from 'react-router-dom'
-import Index from './routes/index'
-import { Toaster } from './components/ui/sonner'
+import { Routes, Route } from "react-router-dom";
+import Index from "./routes/index";
+import { Toaster } from "./components/ui/sonner";
+import { useTheme } from "./hooks/useTheme";
 
 function App() {
+  const { theme } = useTheme();
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Routes>
         <Route path="/" element={<Index />} />
-        {/* Adicione outras rotas aqui no futuro, se precisar */}
       </Routes>
-      <Toaster theme="dark" richColors />
+      <Toaster theme={theme} richColors />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

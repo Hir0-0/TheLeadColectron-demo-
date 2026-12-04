@@ -24,16 +24,19 @@ const COLORS = [
 
 const tooltipStyle = {
   backgroundColor: "var(--popover)",
-  border: "1px solid var(--border)",
-  borderRadius: 10,
+  border: "1px solid var(--gold)",
+  borderRadius: 0,
   color: "var(--popover-foreground)",
+  fontFamily: "var(--font-mono)",
   fontSize: 12,
 };
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="panel p-4">
-      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
+      <h3 className="prompt mono mb-3 text-xs font-bold uppercase tracking-[0.12em] text-foreground">
+        {title}
+      </h3>
       <div className="h-56">{children}</div>
     </div>
   );
@@ -65,7 +68,7 @@ export function Charts({ leads }: { leads: Lead[] }) {
             <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} />
             <YAxis stroke="var(--muted-foreground)" fontSize={11} allowDecimals={false} tickLine={false} />
             <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--surface-2)" }} />
-            <Bar dataKey="value" fill="var(--gold)" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="value" fill="var(--chart-1)" radius={[0, 0, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </Panel>
@@ -73,7 +76,7 @@ export function Charts({ leads }: { leads: Lead[] }) {
       <Panel title={t("categoryShare")}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={byCategory} dataKey="value" nameKey="name" innerRadius={42} outerRadius={78} paddingAngle={3}>
+            <Pie data={byCategory} dataKey="value" nameKey="name" innerRadius={42} outerRadius={78} paddingAngle={2}>
               {byCategory.map((_, i) => (
                 <Cell key={i} fill={COLORS[i % COLORS.length]} stroke="var(--background)" />
               ))}
@@ -89,7 +92,7 @@ export function Charts({ leads }: { leads: Lead[] }) {
             <XAxis type="number" stroke="var(--muted-foreground)" fontSize={11} allowDecimals={false} />
             <YAxis type="category" dataKey="name" stroke="var(--muted-foreground)" fontSize={11} width={80} />
             <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--surface-2)" }} />
-            <Bar dataKey="value" fill="var(--gold-soft)" radius={[0, 6, 6, 0]} />
+            <Bar dataKey="value" fill="var(--chart-2)" radius={[0, 0, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </Panel>

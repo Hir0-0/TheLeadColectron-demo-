@@ -110,13 +110,14 @@ export async function downloadPdf(
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(20, 20, 20);
-  doc.text("TheLeadColectron", 40, 46);
+  doc.setTextColor(10, 13, 10);
+  doc.text("// THELEADCOLECTRON_", 40, 46);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(140, 120, 60);
-  doc.text(labels["tagline"] ?? "", 40, 62);
-  doc.setDrawColor(190, 160, 80);
+  doc.setTextColor(4, 178, 217);
+  doc.text(`> ${labels["tagline"] ?? ""}`, 40, 62);
+  doc.setDrawColor(4, 178, 217);
+  doc.setLineWidth(1.5);
   doc.line(40, 74, width - 40, 74);
 
   autoTable(doc, {
@@ -152,12 +153,12 @@ export async function downloadPdf(
     styles: {
       fontSize: 7.5,
       cellPadding: 5,
-      textColor: [40, 40, 40],
-      lineColor: [225, 225, 225],
+      textColor: [26, 29, 24],
+      lineColor: [215, 206, 188],
       lineWidth: 0.5,
     },
-    headStyles: { fillColor: [24, 24, 24], textColor: [214, 178, 96], fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [249, 247, 242] },
+    headStyles: { fillColor: [10, 13, 10], textColor: [84, 217, 48], fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [242, 232, 213] },
     margin: { left: 32, right: 32 },
   });
 

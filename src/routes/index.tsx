@@ -72,6 +72,21 @@ export default function Index() {
         </div>
       </main>
 
+      <footer className="mono mt-8 border-t border-border px-5 py-6 text-center text-xs tracking-wider text-muted-foreground">
+        <p>
+          © {new Date().getFullYear()} ·{" "}
+          <a
+            href="https://hir0-0.github.io/portfolio/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-bold text-gold hover:underline"
+          >
+            Hir0_0
+          </a>{" "}
+          · // THELEADCOLECTRON_ · construtivismo digital
+        </p>
+      </footer>
+
       {pdfOpen && <PdfModal leads={pdfRows} onClose={() => setPdfOpen(false)} />}
       {apiModalOpen && <ApiSettingsModal onClose={() => setApiModalOpen(false)} />}
     </div>
