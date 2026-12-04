@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, FileText, Gem, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { normalizeLeads } from "@/lib/leads";
 import { useLeadStore } from "@/store/useLeadStore";
 
 export function Header({
@@ -23,15 +25,18 @@ export function Header({
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const jsonData = JSON.parse(event.target?.result as string);
-        
-        if (Array.isArray(jsonData)) {
-          store.setLeads(jsonData);
+        const jsonData: unknown = JSON.parse(event.target?.result as string);
+        const leads = normalizeLeads(jsonData);
+
+        if (leads.length > 0) {
+          store.setLeads(leads);
+          store.setSelection([]);
+          toast.success(`${leads.length} leads importados com sucesso.`);
         } else {
-          alert("O arquivo JSON não parece ser uma lista válida.");
+          toast.error("O arquivo JSON não contém leads válidos.");
         }
-      } catch (error) {
-        alert("Erro ao ler o arquivo JSON. Certifique-se de que o formato está correto.");
+      } catch {
+        toast.error("Erro ao ler o arquivo JSON. Certifique-se de que o formato está correto.");
       }
     };
     reader.readAsText(file);
