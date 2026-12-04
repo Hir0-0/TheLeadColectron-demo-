@@ -29,8 +29,10 @@ export function Header({
         const leads = normalizeLeads(jsonData);
 
         if (leads.length > 0) {
-          store.setLeads(leads);
-          store.setSelection([]);
+          store.setSearchResults(leads, {
+            isDemo: false,
+            sourceLabel: `JSON · ${file.name}`,
+          });
           toast.success(`${leads.length} leads importados com sucesso.`);
         } else {
           toast.error("O arquivo JSON não contém leads válidos.");

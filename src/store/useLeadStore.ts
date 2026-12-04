@@ -1,5 +1,7 @@
 import { create } from "zustand";
+import { toast } from "sonner";
 import type { Lead } from "@/lib/leads";
+import { searchRealLeads } from "@/lib/osmSearch";
 
 export type SavedList = {
   id: string;
@@ -16,10 +18,15 @@ type SortKey = "nome" | "endereco" | "instagram" | "site" | "telefone" | "nota" 
 type State = {
   leads: Lead[];
   loading: boolean;
+  searching: boolean;
+  isDemo: boolean;
+  sourceLabel: string;
   keyword: string;
   niche: string;
   region: string;
+  city: string;
   igEnabled: boolean;
+  localQuery: string;
   minRating: number;
   fInstagram: boolean;
   fSite: boolean;
@@ -30,9 +37,11 @@ type State = {
   selected: string[];
   savedLists: SavedList[];
   setLeads: (l: Lead[]) => void;
+  setSearchResults: (leads: Lead[], meta: { isDemo: boolean; sourceLabel: string }) => void;
   setLoading: (v: boolean) => void;
   set: <K extends keyof State>(key: K, value: State[K]) => void;
   clearFilters: () => void;
+  runSearch: (options?: { onlyInstagram?: boolean }) => Promise<void>;
   toggleSort: (key: SortKey) => void;
   toggleSelect: (id: string) => void;
   setSelection: (ids: string[]) => void;
@@ -44,10 +53,15 @@ type State = {
 export const useLeadStore = create<State>((set, get) => ({
   leads: [],
   loading: true,
+  searching: false,
+  isDemo: false,
+  sourceLabel: "",
   keyword: "",
   niche: "all",
   region: "all",
+  city: "",
   igEnabled: false,
+  localQuery: "",
   minRating: 0,
   fInstagram: false,
   fSite: false,
@@ -58,19 +72,71 @@ export const useLeadStore = create<State>((set, get) => ({
   selected: [],
   savedLists: [],
   setLeads: (leads) => set({ leads }),
-  setLoading: (loading) => set({ loading }),
-  set: (key, value) => set({ [key]: value } as never),
-  clearFilters: () =>
+  setSearchResults: (leads, meta) =>
     set({
+      leads,
+      isDemo: meta.isDemo,
+      sourceLabel: meta.sourceLabel,
+      selected: [],
+      localQuery: "",
       minRating: 0,
       fInstagram: false,
       fSite: false,
       fPhone: false,
       fCategory: "all",
-      keyword: "",
-      niche: "all",
-      region: "all",
     }),
+  setLoading: (loading) => set({ loading }),
+  set: (key, value) => set({ [key]: value } as never),
+  clearFilters: () =>
+    set({
+      localQuery: "",
+      minRating: 0,
+      fInstagram: false,
+      fSite: false,
+      fPhone: false,
+      fCategory: "all",
+    }),
+  runSearch: async (options) => {
+    const { keyword, niche, region, city, searching } = get();
+    if (searching) return;
+
+    const onlyInstagram = options?.onlyInstagram ?? false;
+    set({ searching: true });
+
+    try {
+      const result = await searchRealLeads({
+        keyword,
+        niche,
+        region,
+        city,
+        onlyInstagram,
+      });
+
+      if (result.leads.length > 0) {
+        get().setSearchResults(result.leads, {
+          isDemo: false,
+          sourceLabel: result.sourceLabel,
+        });
+        toast.success(
+          `${result.leads.length} leads reais encontrados em ${result.locationLabel}.`,
+        );
+      } else {
+        get().setSearchResults([], {
+          isDemo: false,
+          sourceLabel: result.sourceLabel,
+        });
+        toast.info(
+          onlyInstagram
+            ? `Nenhum negócio com tag de Instagram encontrado em ${result.locationLabel}. Tente buscar sem o filtro exclusivo de Instagram ou em uma capital.`
+            : `Nenhum lead encontrado em ${result.locationLabel}. Tente um termo mais amplo ou informe outra cidade/estado.`,
+        );
+      }
+    } catch {
+      toast.error("Não foi possível consultar o OpenStreetMap agora. Tente novamente em instantes.");
+    } finally {
+      set({ searching: false });
+    }
+  },
   toggleSort: (key) =>
     set((s) => (s.sortKey === key ? { sortAsc: !s.sortAsc } : { sortKey: key, sortAsc: true })),
   toggleSelect: (id) =>
@@ -104,11 +170,14 @@ export const useLeadStore = create<State>((set, get) => ({
 }));
 
 export function filterLeads(s: State): Lead[] {
-  const kw = s.keyword.trim().toLowerCase();
+  const q = s.localQuery.trim().toLowerCase();
   const out = s.leads.filter((l) => {
-    if (kw && !`${l.nome} ${l.endereco} ${l.categoria}`.toLowerCase().includes(kw)) return false;
-    if (s.niche !== "all" && l.categoria !== s.niche) return false;
-    if (s.region !== "all" && !l.endereco.toUpperCase().includes(`- ${s.region}`)) return false;
+    if (
+      q &&
+      !`${l.nome} ${l.endereco} ${l.telefone ?? ""} ${l.categoria}`.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
     if (s.fCategory !== "all" && l.categoria !== s.fCategory) return false;
     if (s.fInstagram && !l.instagram) return false;
     if (s.fSite && !l.site) return false;

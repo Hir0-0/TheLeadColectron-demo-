@@ -6,7 +6,7 @@ import { useLeadStore } from "@/store/useLeadStore";
 
 export function SavedListsPanel() {
   const { t } = useTranslation();
-  const { savedLists, addList, removeList, set } = useLeadStore();
+  const { savedLists, addList, removeList, set, runSearch } = useLeadStore();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [niche, setNiche] = useState<string>(CATEGORIES[0]);
@@ -62,6 +62,7 @@ export function SavedListsPanel() {
                     onClick={() => {
                       set("keyword", l.tags[0] ?? "");
                       set("niche", l.niche);
+                      void runSearch();
                     }}
                   >
                     <span className="block text-xs font-medium">{l.name}</span>
