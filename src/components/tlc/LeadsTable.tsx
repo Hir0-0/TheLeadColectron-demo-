@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Loader2 } from "lucide-react";
 import type { Lead } from "@/lib/leads";
 import { useLeadStore } from "@/store/useLeadStore";
 
@@ -15,7 +15,17 @@ const COLS = [
 
 export function LeadsTable({ leads }: { leads: Lead[] }) {
   const { t } = useTranslation();
-  const { sortKey, sortAsc, toggleSort, selected, toggleSelect, setSelection } = useLeadStore();
+  const {
+    loading,
+    searching,
+    sortKey,
+    sortAsc,
+    toggleSort,
+    selected,
+    toggleSelect,
+    setSelection,
+  } = useLeadStore();
+  const isBusy = loading || searching;
   const allSelected = leads.length > 0 && leads.every((l) => selected.includes(l.id));
 
   return (
@@ -60,51 +70,59 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
             </tr>
           </thead>
           <tbody>
-            {leads.map((l) => (
-              <tr key={l.id} className="border-b border-border/60 transition-colors hover:bg-surface-2/50">
-                <td className="px-3 py-2.5">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-[var(--gold)]"
-                    checked={selected.includes(l.id)}
-                    onChange={() => toggleSelect(l.id)}
-                  />
-                </td>
-                <td className="px-3 py-2.5 font-medium">{l.nome}</td>
-                <td className="px-3 py-2.5 text-xs text-muted-foreground">{l.endereco}</td>
-                <td className="px-3 py-2.5">
-                  {l.instagram ? (
-                    <a href={l.instagram} target="_blank" rel="noreferrer" className="text-gold hover:underline">
-                      {t("open")} <ExternalLink className="inline h-3 w-3" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
-                </td>
-                <td className="px-3 py-2.5">
-                  {l.site ? (
-                    <a href={l.site} target="_blank" rel="noreferrer" className="text-gold hover:underline">
-                      {t("open")} <ExternalLink className="inline h-3 w-3" />
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground">—</span>
-                  )}
-                </td>
-                <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{l.telefone ?? "—"}</td>
-                <td className="px-3 py-2.5">{l.nota === null ? "—" : l.nota.toFixed(1)}</td>
-                <td className="px-3 py-2.5">
-                  <span className="rounded-full border border-gold/30 px-2 py-0.5 text-[11px] text-gold">
-                    {t(`cat.${l.categoria}`)}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {!isBusy &&
+              leads.map((l) => (
+                <tr key={l.id} className="border-b border-border/60 transition-colors hover:bg-surface-2/50">
+                  <td className="px-3 py-2.5">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[var(--gold)]"
+                      checked={selected.includes(l.id)}
+                      onChange={() => toggleSelect(l.id)}
+                    />
+                  </td>
+                  <td className="px-3 py-2.5 font-medium">{l.nome}</td>
+                  <td className="px-3 py-2.5 text-xs text-muted-foreground">{l.endereco}</td>
+                  <td className="px-3 py-2.5">
+                    {l.instagram ? (
+                      <a href={l.instagram} target="_blank" rel="noreferrer" className="text-gold hover:underline">
+                        {t("open")} <ExternalLink className="inline h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    {l.site ? (
+                      <a href={l.site} target="_blank" rel="noreferrer" className="text-gold hover:underline">
+                        {t("open")} <ExternalLink className="inline h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{l.telefone ?? "—"}</td>
+                  <td className="px-3 py-2.5">{l.nota === null ? "—" : l.nota.toFixed(1)}</td>
+                  <td className="px-3 py-2.5">
+                    <span className="rounded-full border border-gold/30 px-2 py-0.5 text-[11px] text-gold">
+                      {t(`cat.${l.categoria}`)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
 
-      {leads.length === 0 && (
-        <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t("noResults")}</p>
+      {isBusy ? (
+        <div className="flex items-center justify-center gap-2 px-4 py-12 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-gold" />
+          <span>{t("loadingLeads")}</span>
+        </div>
+      ) : (
+        leads.length === 0 && (
+          <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t("noResults")}</p>
+        )
       )}
     </div>
   );

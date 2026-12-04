@@ -19,6 +19,16 @@ export function FiltersSidebar({ hasRatings }: { hasRatings: boolean }) {
         {t("filters")}
       </h2>
 
+      <div className="mb-4">
+        <label className="mb-1.5 block text-xs text-muted-foreground">{t("filterResults")}</label>
+        <input
+          className="field w-full"
+          placeholder={t("filterResultsPh")}
+          value={s.localQuery}
+          onChange={(e) => s.set("localQuery", e.target.value)}
+        />
+      </div>
+
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>{t("minRating")}</span>

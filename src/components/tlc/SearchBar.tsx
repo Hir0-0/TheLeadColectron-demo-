@@ -1,15 +1,25 @@
+import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Instagram, Search } from "lucide-react";
+import { Instagram, Loader2, MapPin, Search } from "lucide-react";
 import { CATEGORIES, REGIONS } from "@/lib/leads";
+import { BRAZIL_STATES } from "@/lib/osmSearch";
 import { useLeadStore } from "@/store/useLeadStore";
 
 export function SearchBar() {
   const { t } = useTranslation();
   const s = useLeadStore();
 
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void s.runSearch({ onlyInstagram: false });
+  };
+
   return (
     <section className="panel p-4">
-      <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_1fr_auto]">
+      <form
+        onSubmit={handleSubmit}
+        className="grid gap-3 md:grid-cols-[1.3fr_0.9fr_0.9fr_1fr_auto]"
+      >
         <input
           className="field w-full"
           placeholder={t("keywordPh")}
@@ -23,7 +33,9 @@ export function SearchBar() {
           onChange={(e) => s.set("niche", e.target.value)}
           aria-label={t("niche")}
         >
-          <option value="all">{t("niche")}: {t("all")}</option>
+          <option value="all">
+            {t("niche")}: {t("all")}
+          </option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {t(`cat.${c}`)}
@@ -36,18 +48,40 @@ export function SearchBar() {
           onChange={(e) => s.set("region", e.target.value)}
           aria-label={t("region")}
         >
-          <option value="all">{t("region")}: {t("all")}</option>
+          <option value="all">
+            {t("region")}: {t("all")}
+          </option>
           {REGIONS.map((r) => (
             <option key={r} value={r}>
-              {r}
+              {r} — {BRAZIL_STATES[r]?.name ?? r}
             </option>
           ))}
         </select>
-        <button className="btn-gold px-5 py-2 text-sm">
-          <Search className="mr-1.5 inline h-4 w-4" />
-          {t("search")}
+        <input
+          className="field w-full"
+          placeholder={t("cityPh")}
+          value={s.city}
+          onChange={(e) => s.set("city", e.target.value)}
+          aria-label={t("city")}
+        />
+        <button
+          type="submit"
+          disabled={s.searching}
+          className="btn-gold px-5 py-2 text-sm whitespace-nowrap"
+        >
+          {s.searching ? (
+            <>
+              <Loader2 className="mr-1.5 inline h-4 w-4 animate-spin" />
+              {t("searching")}
+            </>
+          ) : (
+            <>
+              <Search className="mr-1.5 inline h-4 w-4" />
+              {t("search")}
+            </>
+          )}
         </button>
-      </div>
+      </form>
 
       <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
         <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
@@ -57,16 +91,26 @@ export function SearchBar() {
             checked={s.igEnabled}
             onChange={(e) => s.set("igEnabled", e.target.checked)}
           />
-          {t("searchInstagram")}
+          {t("onlyInstagramHint")}
         </label>
         <button
-          disabled={!s.igEnabled}
-          onClick={() => s.set("fInstagram", true)}
+          type="button"
+          disabled={!s.igEnabled || s.searching}
+          onClick={() => void s.runSearch({ onlyInstagram: true })}
           className="btn-ghost-gold px-3 py-1.5 text-xs"
         >
           <Instagram className="mr-1.5 inline h-3.5 w-3.5" />
           {t("searchInstagram")}
         </button>
+
+        {s.sourceLabel && (
+          <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 text-gold" />
+            <span>
+              {t("source")}: <strong className="font-medium text-foreground">{s.sourceLabel}</strong>
+            </span>
+          </span>
+        )}
       </div>
     </section>
   );

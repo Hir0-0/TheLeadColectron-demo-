@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
-import { IS_DEMO, loadLeads } from "@/lib/leads";
+import { loadLeads } from "@/lib/leads";
 import { filterLeads, useLeadStore } from "@/store/useLeadStore";
 import { downloadCsv } from "@/lib/export";
 import { Header } from "@/components/tlc/Header";
@@ -20,8 +20,11 @@ export default function Index() {
 
   useEffect(() => {
     store.loadLists();
-    void loadLeads().then((leads) => {
-      store.setLeads(leads);
+    void loadLeads().then((result) => {
+      store.setSearchResults(result.leads, {
+        isDemo: result.isDemo,
+        sourceLabel: result.sourceLabel,
+      });
       store.setLoading(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -33,12 +36,12 @@ export default function Index() {
     const sel = filtered.filter((l) => store.selected.includes(l.id));
     return sel.length ? sel : filtered;
   }, [filtered, store.selected]);
-  
+
   const pdfRows = exportRows;
 
   return (
     <div className="min-h-screen">
-      {IS_DEMO && (
+      {store.isDemo && (
         <div className="bg-gold/15 px-4 py-1.5 text-center text-[11px] tracking-wide text-gold">
           {t("demoBanner")}
         </div>

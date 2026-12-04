@@ -1,5 +1,3 @@
-export const IS_DEMO = true;
-
 export type Lead = {
   id: string;
   nome: string;
@@ -216,6 +214,82 @@ function normalizeRating(value: unknown): number | null {
   return null;
 }
 
+const STATE_NAME_TO_UF: Record<string, string> = {
+  acre: "AC",
+  alagoas: "AL",
+  amapa: "AP",
+  amazonas: "AM",
+  bahia: "BA",
+  ceara: "CE",
+  "distrito federal": "DF",
+  "espirito santo": "ES",
+  goias: "GO",
+  maranhao: "MA",
+  "mato grosso": "MT",
+  "mato grosso do sul": "MS",
+  "minas gerais": "MG",
+  para: "PA",
+  paraiba: "PB",
+  parana: "PR",
+  pernambuco: "PE",
+  piaui: "PI",
+  "rio de janeiro": "RJ",
+  "rio grande do norte": "RN",
+  "rio grande do sul": "RS",
+  rondonia: "RO",
+  roraima: "RR",
+  "santa catarina": "SC",
+  "sao paulo": "SP",
+  sergipe: "SE",
+  tocantins: "TO",
+};
+
+function inferUfFromText(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const upperMatch = value.match(/(?:^|[\s,\-/])([A-Z]{2})(?:$|[\s,\-/])/);
+  if (upperMatch?.[1] && REGIONS.includes(upperMatch[1])) {
+    return upperMatch[1];
+  }
+  const normalized = stripAccents(value);
+  for (const [name, uf] of Object.entries(STATE_NAME_TO_UF)) {
+    if (normalized.includes(name)) return uf;
+  }
+  return null;
+}
+
+function normalizeUrl(value: unknown): string | null {
+  const str = normalizeNullableString(value);
+  if (!str) return null;
+  if (/^https?:\/\//i.test(str)) return str;
+  if (str.includes(".") && !str.includes(" ")) return `https://${str}`;
+  return null;
+}
+
+function normalizeInstagramUrl(value: unknown): string | null {
+  const str = normalizeNullableString(value);
+  if (!str) return null;
+  if (/^https?:\/\//i.test(str)) {
+    return /instagram\.com/i.test(str) ? str : null;
+  }
+  const cleaned = str
+    .replace(/^@+/, "")
+    .replace(/^(?:www\.)?instagram\.com\//i, "")
+    .replace(/^\/+|\/+$/g, "")
+    .trim();
+  if (!cleaned || /\s/.test(cleaned)) return null;
+  return `https://instagram.com/${cleaned}`;
+}
+
+function enrichAddressWithUf(endereco: string, fallbackUf: string | null): string {
+  if (!endereco || !fallbackUf) return endereco;
+  const lower = stripAccents(endereco);
+  if (lower.includes("nao informado")) return endereco;
+  if (new RegExp(`(?:-|,|\\s)${fallbackUf}(?:$|\\s|,)`).test(endereco.toUpperCase())) {
+    return endereco;
+  }
+  return `${endereco} - ${fallbackUf}`;
+}
+
 interface RawLead {
   id?: unknown;
   nome?: unknown;
@@ -233,6 +307,9 @@ interface RawLead {
 interface RawLeadPayload {
   meta?: {
     nicho?: unknown;
+    regiao?: unknown;
+    fonte?: unknown;
+    modo_demo?: unknown;
   } | null;
   leads?: unknown;
 }
@@ -276,6 +353,7 @@ function dedupeKey(nome: string, endereco: string): string {
 export function normalizeLeads(raw: unknown): Lead[] {
   let items: unknown[] | null = null;
   let fallbackNiche: unknown;
+  let fallbackUf: string | null = null;
 
   if (Array.isArray(raw)) {
     items = raw;
@@ -285,6 +363,7 @@ export function normalizeLeads(raw: unknown): Lead[] {
       items = payload.leads;
       if (payload.meta && typeof payload.meta === "object") {
         fallbackNiche = payload.meta.nicho;
+        fallbackUf = inferUfFromText(payload.meta.regiao);
       }
     }
   }
@@ -302,19 +381,26 @@ export function normalizeLeads(raw: unknown): Lead[] {
     const nome = typeof item.nome === "string" ? item.nome.trim() : "";
     if (!nome) return;
 
-    const endereco = typeof item.endereco === "string" ? item.endereco.trim() : "";
+    const rawEndereco = typeof item.endereco === "string" ? item.endereco.trim() : "";
+    const endereco = enrichAddressWithUf(rawEndereco, fallbackUf);
     const explicitId =
       item.id !== undefined && item.id !== null && String(item.id).trim() !== ""
         ? String(item.id).trim()
         : null;
     const id = explicitId ?? String(index);
 
+    const rawSite = normalizeUrl(item.site) ?? normalizeUrl(item.website);
+    const instagram =
+      normalizeInstagramUrl(item.instagram) ??
+      (rawSite && /instagram\.com/i.test(rawSite) ? rawSite : null);
+    const site = rawSite && /instagram\.com/i.test(rawSite) ? null : rawSite;
+
     const lead: Lead = {
       id,
       nome,
       endereco,
-      instagram: normalizeNullableString(item.instagram),
-      site: normalizeNullableString(item.site) ?? normalizeNullableString(item.website),
+      instagram,
+      site,
       telefone: normalizeNullableString(item.telefone),
       nota: normalizeRating(item.nota) ?? normalizeRating(item.nota_google),
       categoria: normalizeCategory(item.categoria, item.categoria_osm, fallbackNiche),
@@ -342,15 +428,49 @@ export function normalizeLeads(raw: unknown): Lead[] {
   return result;
 }
 
-export async function loadLeads(): Promise<Lead[]> {
+export type LoadLeadsResult = {
+  leads: Lead[];
+  isDemo: boolean;
+  sourceLabel: string;
+};
+
+export async function loadLeads(): Promise<LoadLeadsResult> {
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}dados.json`, { cache: "no-store" });
     if (!res.ok) throw new Error("not found");
     const raw: unknown = await res.json();
     const leads = normalizeLeads(raw);
     if (leads.length === 0) throw new Error("empty");
-    return leads;
+
+    let isDemo = false;
+    let source = "OpenStreetMap";
+    let regiao = "";
+
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      const payload = raw as RawLeadPayload;
+      if (payload.meta && typeof payload.meta === "object") {
+        if (typeof payload.meta.modo_demo === "boolean") {
+          isDemo = payload.meta.modo_demo;
+        }
+        if (typeof payload.meta.fonte === "string" && payload.meta.fonte.trim()) {
+          source = payload.meta.fonte.trim();
+        }
+        if (typeof payload.meta.regiao === "string" && payload.meta.regiao.trim()) {
+          regiao = payload.meta.regiao.trim();
+        }
+      }
+    }
+
+    return {
+      leads,
+      isDemo,
+      sourceLabel: regiao ? `${source} · ${regiao}` : source,
+    };
   } catch {
-    return MOCK_LEADS;
+    return {
+      leads: MOCK_LEADS,
+      isDemo: true,
+      sourceLabel: "Demo",
+    };
   }
 }
