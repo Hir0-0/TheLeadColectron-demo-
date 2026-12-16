@@ -47,6 +47,7 @@ const GOOGLE_FIELD_MASK = [
   "places.id",
   "places.displayName",
   "places.formattedAddress",
+  "places.location",
   "places.nationalPhoneNumber",
   "places.internationalPhoneNumber",
   "places.websiteUri",
@@ -75,6 +76,7 @@ interface GooglePlaceItem {
   id?: string;
   displayName?: { text?: string };
   formattedAddress?: string;
+  location?: { latitude?: number; longitude?: number };
   nationalPhoneNumber?: string;
   internationalPhoneNumber?: string;
   websiteUri?: string;
@@ -185,6 +187,8 @@ export async function searchGooglePlaces(params: GoogleSearchParams): Promise<Le
         horario,
         mapsUrl: place.googleMapsUri ?? null,
         fonte: "Google Places",
+        lat: typeof place.location?.latitude === "number" ? place.location.latitude : null,
+        lon: typeof place.location?.longitude === "number" ? place.location.longitude : null,
         categoria_osm: catTag || null,
       });
     }

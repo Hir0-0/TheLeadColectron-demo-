@@ -24,8 +24,10 @@ export function Header({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const store = useLeadStore();
-  const googleActive =
-    store.apiSettings.useGooglePlaces && store.apiSettings.googlePlacesApiKey.length > 0;
+  const anyApiActive =
+    (store.apiSettings.useGooglePlaces && store.apiSettings.googlePlacesApiKey.length > 0) ||
+    store.aiSettings.enabled ||
+    store.dataForSeoSettings.enabled;
 
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -76,9 +78,9 @@ export function Header({
           >
             <KeyRound className="mr-1.5 inline h-3.5 w-3.5" />
             {t("apiSettings")}
-            {googleActive && (
+            {anyApiActive && (
               <span
-                title="Google Places API ativa"
+                title="APIs opcionais ativas"
                 className="ml-1.5 inline-block h-2 w-2 bg-[#54D930]"
               />
             )}
