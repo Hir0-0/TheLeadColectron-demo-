@@ -2,6 +2,29 @@ export type LeadStatus = "novo" | "contatado" | "respondeu" | "descartado";
 export type ScoreProfile = "opportunity" | "completeness";
 export type ScoreTier = "hot" | "warm" | "cold";
 
+export interface LeadAuditIssue {
+  id: string;
+  title: string;
+  displayValue: string | null;
+  score: number | null;
+}
+
+export interface LeadAuditSummary {
+  url: string;
+  strategy: "mobile" | "desktop";
+  performance: number | null;
+  accessibility: number | null;
+  bestPractices: number | null;
+  seo: number | null;
+  lcpMs: number | null;
+  cls: number | null;
+  tbtMs: number | null;
+  isHttps: boolean;
+  topIssues: LeadAuditIssue[];
+  auditedAt: string;
+  source: "pagespeed" | "basic";
+}
+
 export type Lead = {
   id: string;
   nome: string;
@@ -16,7 +39,10 @@ export type Lead = {
   horario: string | null;
   mapsUrl: string | null;
   fonte: string | null;
+  lat: number | null;
+  lon: number | null;
   categoria: string;
+  audit?: LeadAuditSummary | null;
 };
 
 export const CATEGORIES = [
@@ -297,6 +323,9 @@ export function computeLeadScore(lead: Lead, profile: ScoreProfile): LeadScoreRe
     if (!lead.site) {
       score += 25;
       reasons.push("Sem site (oportunidade)");
+    } else if (lead.audit && lead.audit.performance !== null && lead.audit.performance < 55) {
+      score += 20;
+      reasons.push(`Site lento (${lead.audit.performance}/100 — redesign)`);
     } else {
       score += 5;
       reasons.push("Site (redesign)");
@@ -364,8 +393,12 @@ interface RawLead {
   horario?: unknown;
   mapsUrl?: unknown;
   fonte?: unknown;
+  lat?: unknown;
+  lon?: unknown;
+  lng?: unknown;
   categoria?: unknown;
   categoria_osm?: unknown;
+  audit?: unknown;
 }
 
 interface RawLeadPayload {
@@ -376,6 +409,15 @@ interface RawLeadPayload {
     modo_demo?: unknown;
   } | null;
   leads?: unknown;
+}
+
+function normalizeCoord(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
 }
 
 function resolveKnownCategory(value: unknown): Category | null {
@@ -413,7 +455,6 @@ function dedupeSignature(nome: string, endereco: string): string {
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  // Strip postal codes (CEP) so slight CEP mismatches don't create duplicates
   const e = stripAccents(endereco)
     .replace(/\b\d{5}-?\d{3}\b/g, "")
     .replace(/[^a-z0-9\s]/g, " ")
@@ -484,6 +525,12 @@ export function normalizeLeads(raw: unknown): Lead[] {
     const horario = normalizeNullableString(item.horario);
     const mapsUrl = buildGoogleMapsUrl(nome, endereco, item.mapsUrl);
     const fonte = normalizeNullableString(item.fonte) ?? fallbackFonte;
+    const lat = normalizeCoord(item.lat);
+    const lon = normalizeCoord(item.lon ?? item.lng);
+    const audit =
+      item.audit && typeof item.audit === "object"
+        ? (item.audit as LeadAuditSummary)
+        : null;
 
     const lead: Lead = {
       id,
@@ -499,7 +546,10 @@ export function normalizeLeads(raw: unknown): Lead[] {
       horario,
       mapsUrl,
       fonte,
+      lat,
+      lon,
       categoria: normalizeCategory(item.categoria, item.categoria_osm, fallbackNiche),
+      audit,
     };
 
     const sig = dedupeSignature(lead.nome, lead.endereco);
@@ -539,6 +589,9 @@ export function normalizeLeads(raw: unknown): Lead[] {
       existing.nota = existing.nota ?? lead.nota;
       existing.avaliacoes = existing.avaliacoes ?? lead.avaliacoes;
       existing.horario = existing.horario ?? lead.horario;
+      existing.lat = existing.lat ?? lead.lat;
+      existing.lon = existing.lon ?? lead.lon;
+      existing.audit = existing.audit ?? lead.audit ?? null;
       if (
         (!existing.endereco || stripAccents(existing.endereco).includes("nao informado")) &&
         lead.endereco

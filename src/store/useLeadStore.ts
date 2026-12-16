@@ -4,6 +4,7 @@ import {
   computeLeadScore,
   normalizeLeads,
   type Lead,
+  type LeadAuditSummary,
   type LeadStatus,
   type ScoreProfile,
 } from "@/lib/leads";
@@ -13,6 +14,19 @@ import {
   saveApiSettings,
   type ApiSettings,
 } from "@/lib/googlePlaces";
+import {
+  loadAiSettings,
+  saveAiSettings,
+  type AiSettings,
+  type LeadPitchDraft,
+} from "@/lib/aiProviders";
+import type { AiVisibilityResult } from "@/lib/aiVisibility";
+import { loadPageSpeedKey, savePageSpeedKey } from "@/lib/siteAudit";
+import {
+  loadDataForSeoSettings,
+  saveDataForSeoSettings,
+  type DataForSeoSettings,
+} from "@/lib/keywordResearch";
 import { runUnifiedLeadSearch } from "@/lib/searchEngine";
 
 export type SavedList = {
@@ -84,6 +98,12 @@ type State = {
   savedLists: SavedList[];
   leadStatuses: Record<string, LeadStatus>;
   apiSettings: ApiSettings;
+  aiSettings: AiSettings;
+  pageSpeedKey: string;
+  dataForSeoSettings: DataForSeoSettings;
+  leadAudits: Record<string, LeadAuditSummary>;
+  aiVisibilityMap: Record<string, AiVisibilityResult>;
+  leadPitches: Record<string, LeadPitchDraft>;
   setLeads: (l: Lead[]) => void;
   setSearchResults: (leads: Lead[], meta: { isDemo: boolean; sourceLabel: string }) => void;
   setLoading: (v: boolean) => void;
@@ -96,6 +116,12 @@ type State = {
   removeLeads: (ids: string[]) => void;
   setLeadStatus: (id: string, status: LeadStatus) => void;
   updateApiSettings: (patch: Partial<ApiSettings>) => void;
+  updateAiSettings: (patch: Partial<AiSettings>) => void;
+  setPageSpeedKey: (key: string) => void;
+  updateDataForSeoSettings: (patch: Partial<DataForSeoSettings>) => void;
+  setLeadAudit: (leadId: string, audit: LeadAuditSummary) => void;
+  setAiVisibility: (leadId: string, result: AiVisibilityResult) => void;
+  setLeadPitch: (leadId: string, pitch: LeadPitchDraft) => void;
   loadLists: () => void;
   addList: (l: Omit<SavedList, "id" | "createdAt">) => void;
   removeList: (id: string) => void;
@@ -132,6 +158,12 @@ export const useLeadStore = create<State>((set, get) => ({
   savedLists: [],
   leadStatuses: loadStatuses(),
   apiSettings: loadApiSettings(),
+  aiSettings: loadAiSettings(),
+  pageSpeedKey: loadPageSpeedKey(),
+  dataForSeoSettings: loadDataForSeoSettings(),
+  leadAudits: {},
+  aiVisibilityMap: {},
+  leadPitches: {},
   setLeads: (leads) => set({ leads }),
   setSearchResults: (leads, meta) =>
     set({
@@ -270,6 +302,37 @@ export const useLeadStore = create<State>((set, get) => ({
     const next: ApiSettings = { ...get().apiSettings, ...patch };
     set({ apiSettings: next });
     saveApiSettings(next);
+  },
+  updateAiSettings: (patch) => {
+    const next: AiSettings = { ...get().aiSettings, ...patch };
+    set({ aiSettings: next });
+    saveAiSettings(next);
+  },
+  setPageSpeedKey: (key) => {
+    const trimmed = key.trim();
+    set({ pageSpeedKey: trimmed });
+    savePageSpeedKey(trimmed);
+  },
+  updateDataForSeoSettings: (patch) => {
+    const next: DataForSeoSettings = { ...get().dataForSeoSettings, ...patch };
+    set({ dataForSeoSettings: next });
+    saveDataForSeoSettings(next);
+  },
+  setLeadAudit: (leadId, audit) => {
+    set((s) => ({
+      leadAudits: { ...s.leadAudits, [leadId]: audit },
+      leads: s.leads.map((l) => (l.id === leadId ? { ...l, audit } : l)),
+    }));
+  },
+  setAiVisibility: (leadId, result) => {
+    set((s) => ({
+      aiVisibilityMap: { ...s.aiVisibilityMap, [leadId]: result },
+    }));
+  },
+  setLeadPitch: (leadId, pitch) => {
+    set((s) => ({
+      leadPitches: { ...s.leadPitches, [leadId]: pitch },
+    }));
   },
   loadLists: () => {
     try {

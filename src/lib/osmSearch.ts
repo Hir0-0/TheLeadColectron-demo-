@@ -500,6 +500,8 @@ interface RawCollectedLead {
   horario: string | null;
   mapsUrl: string | null;
   fonte: string;
+  lat: number | null;
+  lon: number | null;
   categoria_osm: string | null;
 }
 
@@ -523,11 +525,11 @@ function mapOverpassElementToRaw(el: OverpassElement, area: ResolvedArea): RawCo
   const website = tags["website"] ?? tags["contact:website"] ?? tags["url"] ?? null;
   const instagram = tags["contact:instagram"] ?? tags["instagram"] ?? null;
   const horario = tags["opening_hours"] ?? null;
-  const lat = el.lat ?? el.center?.lat;
-  const lon = el.lon ?? el.center?.lon;
+  const lat = el.lat ?? el.center?.lat ?? null;
+  const lon = el.lon ?? el.center?.lon ?? null;
   const mapsUrl =
     typeof lat === "number" && typeof lon === "number"
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nome}`)}&query_place_id=&center=${lat},${lon}`
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nome)}&center=${lat},${lon}`
       : null;
 
   return {
@@ -543,6 +545,8 @@ function mapOverpassElementToRaw(el: OverpassElement, area: ResolvedArea): RawCo
     horario,
     mapsUrl,
     fonte: "OpenStreetMap",
+    lat: typeof lat === "number" ? lat : null,
+    lon: typeof lon === "number" ? lon : null,
     categoria_osm: catTag,
   };
 }
@@ -678,6 +682,8 @@ async function searchNominatim(
         if (isNonCommercialNoise(nome, catTag)) continue;
 
         const contacts = extractNominatimContacts(item.extratags);
+        const lat = item.lat ? Number(item.lat) : null;
+        const lon = item.lon ? Number(item.lon) : null;
         collected.push({
           id: `nom_${item.osm_type?.charAt(0) ?? "p"}${item.osm_id ?? item.place_id ?? collected.length}`,
           nome,
@@ -686,6 +692,8 @@ async function searchNominatim(
           nota_google: null,
           mapsUrl: null,
           fonte: "OpenStreetMap",
+          lat: lat !== null && Number.isFinite(lat) ? lat : null,
+          lon: lon !== null && Number.isFinite(lon) ? lon : null,
           categoria_osm: catTag,
         });
       }
@@ -784,6 +792,7 @@ async function searchPhoton(
 
   return validFeatures.map((f, idx) => {
     const p = f.properties!;
+    const coords = f.geometry?.coordinates;
     const uf = stateNameToUf(p.state) ?? area.uf;
     const city = p.city ?? area.cityName;
     const parts: string[] = [];
@@ -809,6 +818,8 @@ async function searchPhoton(
       horario: contacts?.horario ?? null,
       mapsUrl: null,
       fonte: "OpenStreetMap",
+      lat: coords && coords.length === 2 && Number.isFinite(coords[1]) ? coords[1] : null,
+      lon: coords && coords.length === 2 && Number.isFinite(coords[0]) ? coords[0] : null,
       categoria_osm: p.osm_key && p.osm_value ? `${p.osm_key}=${p.osm_value}` : null,
     };
   });

@@ -1,12 +1,16 @@
 import { useTranslation } from "react-i18next";
 import {
+  Activity,
   ArrowDown,
   ArrowUp,
+  Bot,
   Copy,
   ExternalLink,
+  FileText,
   Loader2,
   MapPin,
   MessageCircle,
+  Scale,
   Search,
   Trash2,
 } from "lucide-react";
@@ -38,13 +42,26 @@ const TIER_STYLES: Record<ScoreTier, string> = {
   cold: "border-border bg-surface-2 text-muted-foreground",
 };
 
-export function LeadsTable({ leads }: { leads: Lead[] }) {
+export function LeadsTable({
+  leads,
+  onSelectAi,
+  onSelectAudit,
+  onSelectCompare,
+  onSelectReport,
+}: {
+  leads: Lead[];
+  onSelectAi: (lead: Lead) => void;
+  onSelectAudit: (lead: Lead) => void;
+  onSelectCompare: (lead: Lead) => void;
+  onSelectReport: (lead: Lead) => void;
+}) {
   const { t } = useTranslation();
   const {
     loading,
     searching,
     scoreProfile,
     leadStatuses,
+    leadAudits,
     sortKey,
     sortAsc,
     toggleSort,
@@ -297,6 +314,47 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
 
                     <td className="whitespace-nowrap px-3 py-2.5 text-right">
                       <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onSelectAi(l)}
+                          title="IA & Abordagem (WhatsApp / Email / AI Visibility)"
+                          className="border border-transparent p-1 text-muted-foreground transition-colors hover:border-gold hover:text-gold"
+                        >
+                          <Bot className="h-3.5 w-3.5" />
+                        </button>
+                        {l.site && (
+                          <button
+                            type="button"
+                            onClick={() => onSelectAudit(l)}
+                            title={
+                              leadAudits[l.id]?.performance !== undefined &&
+                              leadAudits[l.id]?.performance !== null
+                                ? `Site Audit (Perf ${leadAudits[l.id]?.performance}/100)`
+                                : "Executar Site Audit (PageSpeed)"
+                            }
+                            className={`border border-transparent p-1 transition-colors hover:border-gold hover:text-gold ${
+                              leadAudits[l.id] ? "text-gold" : "text-muted-foreground"
+                            }`}
+                          >
+                            <Activity className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onSelectCompare(l)}
+                          title="Comparar com concorrentes locais"
+                          className="border border-transparent p-1 text-muted-foreground transition-colors hover:border-gold hover:text-gold"
+                        >
+                          <Scale className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onSelectReport(l)}
+                          title="Gerar Relatório Diagnóstico (PDF/HTML)"
+                          className="border border-transparent p-1 text-muted-foreground transition-colors hover:border-gold hover:text-gold"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => void copyLead(l)}
